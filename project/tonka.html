@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tonka — Core Studio</title>
+<meta name="description" content="Identidad de marca y sistema de packaging para Tonka, un gin construido alrededor del haba tonka. Proyecto de Core Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="../index.html"><span class="dot"></span><img src="../assets/logo-white.png" alt="Core Studio"></a>
+  <nav class="nav-links">
+    <a href="../index.html#servicios">Servicios</a>
+    <a href="../index.html#trabajo">Trabajo</a>
+    <a href="../index.html#planes">Planes</a>
+    <a href="../index.html#proceso">Proceso</a>
+  </nav>
+  <a href="../index.html#contacto" class="btn-sm">Charlemos</a>
+</header>
+
+<main class="proj">
+  <div class="proj-grid container">
+    <aside class="proj-side">
+      <div class="proj-side-inner">
+        <div class="proj-tag">Branding · Packaging</div>
+        <h1 class="proj-title">Identidad de marca y sistema de packaging para Tonka — un gin construido alrededor del haba tonka. Una marca tipográfica y un sistema de etiqueta que se sostiene en la botella, el estuche y la góndola.</h1>
+        <ul class="proj-meta">
+          <li><b>Cliente:</b> Tonka</li>
+          <li><b>Tipo:</b> Identidad, packaging</li>
+          <li><b>Rol:</b> Diseño</li>
+          <li><b>Año:</b> 2025</li>
+        </ul>
+        <ol class="proj-index">
+          <li><a href="#s1">Identidad</a></li>
+          <li><a href="#s2">Etiqueta</a></li>
+          <li><a href="#s3">Botella</a></li>
+          <li><a href="#s4">Sistema</a></li>
+          <li><a href="#s5">Paleta</a></li>
+        </ol>
+        <a class="proj-close" href="../index.html#trabajo">← Volver al trabajo</a>
+      </div>
+    </aside>
+
+    <div class="proj-stream">
+      <div class="proj-row reveal-up" id="s1"><img src="../assets/projects/tonka/hero.webp" alt="Tonka — hero" loading="eager" decoding="async"></div>
+      <div class="proj-row cols-2 reveal-up">
+        <img src="../assets/projects/tonka/02.webp" alt="Tonka — detalle de etiqueta" loading="lazy" decoding="async">
+        <img src="../assets/projects/tonka/03.webp" alt="Tonka — botella" loading="lazy" decoding="async">
+      </div>
+      <div class="proj-row reveal-up" id="s2"><img src="../assets/projects/tonka/06.webp" alt="Tonka — composición" loading="lazy" decoding="async"></div>
+      <div class="proj-row cols-2 reveal-up" id="s3">
+        <img src="../assets/projects/tonka/04.webp" alt="Tonka — estudio de botella" loading="lazy" decoding="async">
+        <img src="../assets/projects/tonka/05.webp" alt="Tonka — estudio de marco" loading="lazy" decoding="async">
+      </div>
+      <div class="proj-row reveal-up" id="s4"><img src="../assets/projects/tonka/07.webp" alt="Tonka — vista de sistema" loading="lazy" decoding="async"></div>
+      <div class="proj-row cols-2 reveal-up">
+        <img src="../assets/projects/tonka/08.webp" alt="Tonka — detalle de sistema" loading="lazy" decoding="async">
+        <img src="../assets/projects/tonka/09.webp" alt="Tonka — detalle de sistema" loading="lazy" decoding="async">
+      </div>
+      <div class="proj-row reveal-up" id="s5"><img src="../assets/projects/tonka/10.webp" alt="Tonka — paleta" loading="lazy" decoding="async"></div>
+      <div class="proj-row cols-2 reveal-up">
+        <img src="../assets/projects/tonka/11.webp" alt="Tonka — detalle de paleta" loading="lazy" decoding="async">
+        <img src="../assets/projects/tonka/12.webp" alt="Tonka — detalle de paleta" loading="lazy" decoding="async">
+      </div>
+      <div class="proj-row cols-2 reveal-up">
+        <img src="../assets/projects/tonka/13.webp" alt="Tonka — detalle de paleta" loading="lazy" decoding="async">
+        <img src="../assets/projects/tonka/14.webp" alt="Tonka — detalle de paleta" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="project-next"><div class="container">
+  <a class="pn-link reveal-up" href="colmegna.html">
+    <span class="pn-meta"><span class="pn-label">Próximo proyecto</span><span class="pn-name">Colmegna</span></span>
+    <img class="pn-thumb" src="../assets/projects/colmegna/hero.webp" alt="Colmegna" loading="lazy" decoding="async">
+  </a>
+</div></section>
+
+<footer class="project-footer"><div class="container"><div class="pf-row">
+  <a class="pf-email" href="mailto:hola@corestudio.ar">hola@corestudio.ar</a>
+  <span class="pf-meta">Core Studio · Buenos Aires · 2026</span>
+</div></div></footer>
+
+<script>
+(function(){var els=document.querySelectorAll('.reveal-up');
+if(!('IntersectionObserver'in window)){els.forEach(function(e){e.classList.add('is-in');});return;}
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('is-in');io.unobserve(x.target);}});},{threshold:0.1,rootMargin:'0px 0px -6% 0px'});
+els.forEach(function(e){io.observe(e);});})();
+</script>
+</body>
+</html>

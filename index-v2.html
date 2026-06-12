@@ -1,0 +1,801 @@
+<!doctype html>
+<!--
+  Core Studio — sitio (v2, alineado a corestudio.ar · light/dark).
+  © Thomas Stange. Diseño, efectos visuales e interacción propietarios.
+  No reutilizar el código de animación/efectos fuera de corestudio.ar sin autorización.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Core Studio — Branding, Packaging, Web & RRSS</title>
+<meta name="description" content="Estudio de diseño en Buenos Aires. Branding, packaging, web y redes para marcas que quieren verse en serio. Planes claros, todo el sistema en un solo lugar.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090212" media="(prefers-color-scheme: dark)">
+<!-- anti-FOUC: set theme before paint -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('cs-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── DESIGN TOKENS ──────────────────────────────────── */
+  :root, [data-theme="light"] {
+    --bg:          #FFFFFF;
+    --bg-2:        #F8FAFC;
+    --bg-3:        #F1F5F9;
+    --surface:     rgba(15,23,42,0.025);
+    --ink:         #0F172A;
+    --mute:        #475569;
+    --mute-2:      #8A93A6;
+    --line:        rgba(15,23,42,0.10);
+    --line-2:      rgba(15,23,42,0.06);
+    --accent:      #6D4AFF;
+    --accent-strong:#5B37E0;
+    --accent-soft: rgba(109,74,255,0.10);
+    --on-accent:   #FFFFFF;
+    --btn-bg:      #0F172A;
+    --btn-fg:      #FFFFFF;
+    --nav-bg:      rgba(255,255,255,0.82);
+    --thumb-bg:    #EAECF2;
+    --card-grad:   linear-gradient(180deg, #FFFFFF 0%, #FBFBFD 100%);
+    --shadow:      0 18px 44px rgba(15,23,42,0.09);
+    --logo-filter: brightness(0);
+    --aurora-op:   0.32;
+  }
+  [data-theme="dark"] {
+    --bg:          #090212;
+    --bg-2:        #0E0720;
+    --bg-3:        #07010F;
+    --surface:     rgba(255,255,255,0.04);
+    --ink:         #F4F4F5;
+    --mute:        #ABA3C8;
+    --mute-2:      #6A6390;
+    --line:        rgba(255,255,255,0.09);
+    --line-2:      rgba(255,255,255,0.06);
+    --accent:      #9A77FF;
+    --accent-strong:#7759FF;
+    --accent-soft: rgba(154,119,255,0.14);
+    --on-accent:   #FFFFFF;
+    --btn-bg:      #FFFFFF;
+    --btn-fg:      #0C0618;
+    --nav-bg:      rgba(9,2,18,0.72);
+    --thumb-bg:    #0D0820;
+    --card-grad:   linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 100%);
+    --shadow:      0 24px 60px rgba(0,0,0,0.45);
+    --logo-filter: none;
+    --aurora-op:   0.45;
+  }
+
+  .band-dark {
+    --ink:    #F4F4F5;
+    --mute:   #C9C3E0;
+    --mute-2: #8E86B4;
+    --line:   rgba(255,255,255,0.12);
+    --surface:rgba(255,255,255,0.05);
+    --accent: #9A77FF;
+    --thumb-bg:#0D0820;
+    --btn-bg: #FFFFFF;
+    --btn-fg: #0C0618;
+  }
+
+  :root { --f: "Geist", system-ui, sans-serif; --body: "Manrope", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; --r: 16px; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background .4s ease, color .4s ease; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+
+  /* ── AURORA CANVAS ───────────────────────────────── */
+  #aurora-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--aurora-op);
+    transition: opacity .4s ease;
+  }
+  body > *:not(#aurora-canvas):not(#aurora-ctrl) { position: relative; z-index: 1; }
+
+  /* ── AURORA CUSTOMIZER ───────────────────────────── */
+  #aurora-ctrl {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  #aurora-btn {
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--mute-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, box-shadow .15s;
+    white-space: nowrap;
+  }
+  #aurora-btn:hover { color: var(--accent); border-color: var(--accent-soft); box-shadow: 0 0 14px var(--accent-soft); }
+  #aurora-panel {
+    background: var(--nav-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  #aurora-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+  .ap-row { display: flex; flex-direction: column; gap: 5px; }
+  .ap-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--mute-2); text-transform: uppercase; display: flex; justify-content: space-between; }
+  .ap-label span { color: var(--accent); }
+  .ap-row input[type="range"] { width: 100%; height: 3px; accent-color: var(--accent); cursor: pointer; }
+  .ap-colors { display: flex; gap: 6px; }
+  .ap-swatch {
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color .15s, transform .15s;
+  }
+  .ap-swatch:hover, .ap-swatch.active { border-color: var(--accent); transform: scale(1.15); }
+
+  /* ── REVEAL ──────────────────────────────────────── */
+  .sr { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .sr.is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .sr { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  /* ── SHELL ───────────────────────────────────────── */
+  .wrap { max-width: 1240px; margin: 0 auto; padding-left: 48px; padding-right: 48px; }
+  @media (max-width: 720px) { .wrap { padding-left: 22px; padding-right: 22px; } }
+  section { padding-block: clamp(96px, 12vh, 160px); }
+
+  .kicker { font-family: var(--f); font-weight: 600; font-size: clamp(14px, 1.4vw, 16px); color: var(--accent); letter-spacing: 0.01em; margin-bottom: 20px; }
+
+  .head { margin-bottom: clamp(48px, 5.5vw, 80px); max-width: 840px; }
+  .head .title { font-family: var(--f); font-weight: 700; font-size: clamp(30px, 4vw, 50px); line-height: 1.02; letter-spacing: -0.032em; color: var(--ink); max-width: 20ch; }
+  .head .lede { font-family: var(--body); font-size: clamp(17px, 1.8vw, 21px); line-height: 1.55; color: var(--mute); max-width: 58ch; margin-top: 20px; }
+
+  /* ── BUTTONS — rounded ───────────────────────────── */
+  .btn { display: inline-flex; align-items: center; gap: 10px; font-family: var(--body); font-weight: 600; font-size: 16px; letter-spacing: -0.005em; text-decoration: none; padding: 12px 22px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; transition: transform .2s cubic-bezier(.2,.7,.2,1), background .2s, border-color .2s, box-shadow .2s, color .2s; }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-fg); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-purple { background: var(--accent); color: var(--on-accent); }
+  .btn-purple:hover { background: var(--accent-strong); transform: translateY(-2px); box-shadow: 0 14px 32px var(--accent-soft); }
+  .btn-sm { font-size: 14px; padding: 9px 16px; }
+
+  /* ── FLOATING NAV DOCK ───────────────────────────── */
+  .nav-outer { position: fixed; top: 20px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+  .nav {
+    pointer-events: auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 18px;
+    padding: 8px 10px 8px 20px;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    background: var(--nav-bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    max-width: 900px;
+    width: calc(100% - 48px);
+    box-shadow: 0 8px 32px rgba(15,23,42,0.10), 0 1px 0 rgba(255,255,255,0.5) inset;
+    transition: background .4s ease, border-color .4s ease;
+  }
+  [data-theme="dark"] .nav { box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.05) inset; }
+  .nav .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .nav .brand img { height: 17px; width: auto; filter: var(--logo-filter); transition: filter .4s ease; }
+  .nav .brand .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent-soft); }
+  .nav-links { display: flex; gap: 28px; font-family: var(--body); font-size: 15px; font-weight: 500; margin-left: auto; }
+  .nav-links a { text-decoration: none; color: var(--mute); transition: color .15s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .theme-toggle { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; color: var(--mute-2); cursor: pointer; border-radius: 999px; transition: border-color .2s, color .2s, background .2s; }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .theme-toggle .ic-sun { display: none; }
+  .theme-toggle .ic-moon { display: block; }
+  [data-theme="dark"] .theme-toggle .ic-sun { display: block; }
+  [data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+  @media (max-width: 860px) { .nav { width: calc(100% - 32px); padding: 8px 10px 8px 18px; } .nav-links { display: none; } }
+
+  /* ── HERO — no background, aurora shows through ───── */
+  .hero { padding-block: clamp(172px, 23vh, 250px) clamp(112px, 14vh, 170px); }
+  .hero .kicker { color: var(--accent); }
+  .hero h1 { font-family: var(--f); font-weight: 700; font-size: clamp(46px, 8.4vw, 108px); line-height: 0.95; letter-spacing: -0.04em; color: var(--ink); max-width: 15ch; margin-bottom: 30px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .sub { font-family: var(--body); font-size: clamp(19px, 2.3vw, 26px); line-height: 1.45; color: var(--mute); max-width: 50ch; margin-bottom: 42px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+  /* .band-dark = token scope only — no background, just re-maps vars */
+  .band-dark {
+    --ink:    #F4F4F5;
+    --mute:   #C9C3E0;
+    --mute-2: #8E86B4;
+    --line:   rgba(255,255,255,0.12);
+    --surface:rgba(255,255,255,0.05);
+    --accent: #9A77FF;
+    --thumb-bg:#0D0820;
+    --btn-bg: #FFFFFF;
+    --btn-fg: #0C0618;
+  }
+
+  /* ── SERVICIOS · HOVER SLIDER ────────────────────── */
+  .disc { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(40px, 5vw, 76px); align-items: center; }
+  .disc-list { display: flex; flex-direction: column; gap: clamp(8px, 1.4vw, 16px); }
+  .disc-name { position: relative; display: flex; align-items: baseline; gap: 18px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-family: var(--f); color: inherit; -webkit-tap-highlight-color: transparent; }
+  .disc-name .dn-num { font-family: var(--mono); font-size: 14px; line-height: 1; color: var(--mute-2); transition: color .35s, opacity .35s; opacity: .55; flex-shrink: 0; transform: translateY(-0.25em); }
+  .disc-name[data-active="true"] .dn-num { color: var(--accent); opacity: 1; }
+  .dn-word { position: relative; display: inline-block; white-space: nowrap; font-weight: 700; font-size: clamp(34px, 5vw, 68px); line-height: 1.05; letter-spacing: -0.04em; }
+  .dn-char { position: relative; display: inline-block; overflow: hidden; }
+  .dn-base, .dn-over { display: inline-block; will-change: transform; transition: transform .34s cubic-bezier(.25,.46,.45,.94); }
+  .dn-base { opacity: .22; color: var(--ink); transform: translateY(0%); }
+  .dn-over { position: absolute; left: 0; top: 0; opacity: 1; color: var(--ink); transform: translateY(110%); }
+  .disc-name[data-active="true"] .dn-base { transform: translateY(-110%); }
+  .disc-name[data-active="true"] .dn-over { transform: translateY(0%); }
+  .disc-stage { display: flex; flex-direction: column; gap: 20px; }
+  .disc-imgwrap { display: grid; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line); background: var(--thumb-bg); aspect-ratio: 4/3; box-shadow: var(--shadow); }
+  .disc-imgwrap > .disc-img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.015); transition: opacity .55s ease, transform .7s cubic-bezier(.33,1,.68,1); }
+  .disc-img[data-active="true"] { opacity: 1; transform: scale(1); }
+  .disc-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+  .disc-meta .dm-proj { font-family: var(--f); font-weight: 600; font-size: 19px; color: var(--ink); letter-spacing: -0.01em; }
+  .disc-meta .dm-proj b { color: var(--mute); font-weight: 400; }
+  .disc-meta .dm-tag { font-family: var(--body); font-weight: 600; font-size: 15px; color: var(--accent); white-space: nowrap; }
+  .disc-keys { font-family: var(--body); font-size: 16px; color: var(--mute); line-height: 1.7; }
+  .disc-keys span { color: var(--mute-2); margin: 0 10px; }
+  @media (max-width: 860px) {
+    .disc { grid-template-columns: 1fr; gap: 36px; }
+    .disc-stage { order: -1; }
+    .dn-word { font-size: clamp(36px, 10vw, 58px); }
+  }
+
+  /* ── PORTFOLIO GRID ──────────────────────────────── */
+  .pwork { padding-top: clamp(72px, 9vh, 120px); }
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 22px; }
+  @media (max-width: 900px) { .pgrid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+  @media (max-width: 520px) { .pgrid { grid-template-columns: 1fr; } }
+  .pg-card { display: block; text-decoration: none; }
+  .pg-thumb { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--thumb-bg); border: 1px solid var(--line); border-radius: 12px; }
+  .pg-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.16,1,.3,1); }
+  .pg-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(6,0,16,0.45) 100%); opacity: 0; transition: opacity .4s ease; pointer-events: none; border-radius: 12px; }
+  .pg-card:hover .pg-thumb img { transform: scale(1.045); }
+  .pg-card:hover .pg-thumb::after { opacity: 1; }
+  .pg-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding-top: 14px; }
+  .pg-t { font-family: var(--f); font-weight: 600; font-size: 17px; color: var(--ink); letter-spacing: -0.012em; }
+  .pg-c { font-family: var(--body); font-weight: 500; font-size: 13px; color: var(--mute-2); white-space: nowrap; letter-spacing: 0.01em; }
+
+  /* ── PLANES · PRICING ────────────────────────────── */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+  @media (max-width: 900px) { .plans { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; } }
+  .plan { display: flex; flex-direction: column; padding: 38px 34px 36px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-grad); box-shadow: var(--shadow); }
+  .plan.featured { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%); }
+  .plan-badge { align-self: flex-start; font-family: var(--body); font-weight: 600; font-size: 13px; color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 6px 14px; margin-bottom: 18px; letter-spacing: 0.01em; }
+  .plan-name { font-family: var(--f); font-weight: 700; font-size: 24px; color: var(--ink); letter-spacing: -0.02em; }
+  .plan-for { font-family: var(--body); font-size: 16px; color: var(--mute); margin-top: 8px; line-height: 1.5; min-height: 48px; }
+  .plan-price { display: flex; align-items: baseline; gap: 9px; margin: 24px 0 22px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .plan-price .pp-from { font-family: var(--body); font-size: 15px; color: var(--mute-2); }
+  .plan-price .pp-val { font-family: var(--f); font-weight: 700; font-size: 40px; color: var(--ink); letter-spacing: -0.03em; }
+  .plan-price .pp-cur { font-family: var(--body); font-size: 16px; color: var(--mute); }
+  .plan-list { list-style: none; display: flex; flex-direction: column; gap: 13px; flex: 1; margin-bottom: 28px; }
+  .plan-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: var(--ink); line-height: 1.4; }
+  .plan-list li svg { flex-shrink: 0; margin-top: 3px; color: var(--accent); }
+  .plan .btn { justify-content: center; width: 100%; }
+  .plans-note { font-family: var(--body); font-size: 16px; color: var(--mute-2); margin-top: 24px; text-align: center; }
+
+  /* ── STATEMENT (permanent dark band) ─────────────── */
+  .statement { background: #060010; border-radius: 20px; position: relative; overflow: hidden; }
+  .statement::after { content: ""; position: absolute; bottom: -180px; left: 50%; transform: translateX(-50%); width: 680px; height: 400px; background: radial-gradient(ellipse, rgba(154,119,255,0.32) 0%, transparent 70%); pointer-events: none; }
+  .statement .wrap { padding-top: clamp(96px, 14vh, 150px); padding-bottom: clamp(96px, 14vh, 150px); position: relative; z-index: 1; text-align: center; }
+  .statement h2 { font-family: var(--f); font-weight: 700; font-size: clamp(34px, 6vw, 76px); line-height: 1.0; letter-spacing: -0.04em; color: #FFFFFF; max-width: 18ch; margin: 0 auto; }
+  .statement h2 em { font-style: normal; color: #9A77FF; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; max-width: 820px; margin: clamp(48px, 7vw, 72px) auto 0; }
+  .stat { background: #060010; padding: 38px 26px; }
+  .stat .sv { font-family: var(--f); font-weight: 700; font-size: clamp(38px, 5vw, 58px); color: #9A77FF; line-height: 1; letter-spacing: -0.03em; }
+  .stat .sk { font-family: var(--body); font-size: 16px; color: rgba(244,244,245,0.7); margin-top: 14px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+
+  /* ── PROCESO ─────────────────────────────────────── */
+  .proc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .proc > div { position: relative; background: var(--bg-2); padding: 32px 28px 30px; min-height: 248px; display: flex; flex-direction: column; overflow: hidden; transition: background .35s ease; }
+  .proc > div::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  .proc > div:hover { background: var(--bg-3); }
+  .proc > div:hover::before { transform: scaleX(1); }
+  .proc .pghost { position: absolute; top: -26px; right: 8px; font-family: var(--f); font-weight: 800; font-size: 130px; line-height: 1; color: var(--accent-soft); pointer-events: none; user-select: none; transition: color .35s ease; }
+  .proc .pn { font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; color: var(--accent); position: relative; z-index: 1; }
+  .proc .pt { font-family: var(--f); font-weight: 700; font-size: 22px; color: var(--ink); margin: auto 0 11px; letter-spacing: -0.02em; position: relative; z-index: 1; }
+  .proc .pb { font-size: 15px; color: var(--mute); line-height: 1.6; position: relative; z-index: 1; }
+  .proc .pb strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 900px) { .proc { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .proc { grid-template-columns: 1fr; } }
+
+  /* ── CTA ─────────────────────────────────────────── */
+  .cta-final { text-align: center; }
+  .cta-final h2 { font-family: var(--f); font-weight: 700; font-size: clamp(40px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.04em; color: var(--ink); margin-bottom: 22px; }
+  .cta-final p { font-size: clamp(18px, 2vw, 23px); color: var(--mute); max-width: 48ch; margin: 0 auto 40px; line-height: 1.5; }
+  .cta-final .arrow { display: inline-flex; align-items: center; gap: 13px; font-family: var(--body); font-weight: 600; font-size: 19px; color: var(--btn-fg); background: var(--btn-bg); text-decoration: none; padding: 18px 34px; border-radius: 13px; transition: .22s cubic-bezier(.2,.7,.2,1); }
+  .cta-final .arrow:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .cta-final .arrow span { color: var(--accent); }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  .footer { border-top: 1px solid var(--line); padding-block: 64px 80px; }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .footer .fbrand { display: flex; align-items: center; gap: 12px; }
+  .footer .fbrand img { height: 19px; filter: var(--logo-filter); }
+  .footer .fmeta { font-family: var(--body); font-size: 15px; color: var(--mute-2); }
+  .footer a.fcontact { font-family: var(--body); font-size: 16px; color: var(--mute); text-decoration: none; }
+  .footer a.fcontact:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ── AURORA CANVAS ────────────────────────────────── -->
+<canvas id="aurora-canvas"></canvas>
+
+<!-- ── AURORA CUSTOMIZER ────────────────────────────── -->
+<div id="aurora-ctrl">
+  <div id="aurora-panel">
+    <div class="ap-row">
+      <div class="ap-label">Velocidad <span id="lbl-speed">1.0</span></div>
+      <input type="range" id="ap-speed" min="0.1" max="3" step="0.05" value="1.0">
+    </div>
+    <div class="ap-row">
+      <div class="ap-label">Alcance <span id="lbl-amp">2.4</span></div>
+      <input type="range" id="ap-amp" min="0.5" max="3" step="0.05" value="2.4">
+    </div>
+    <div class="ap-row">
+      <div class="ap-label">Blend <span id="lbl-blend">0.78</span></div>
+      <input type="range" id="ap-blend" min="0.1" max="1.2" step="0.05" value="0.78">
+    </div>
+    <div class="ap-row">
+      <div class="ap-label">Color</div>
+      <div class="ap-colors">
+        <div class="ap-swatch active" data-palette="0" style="background:linear-gradient(135deg,#2A0E6B,#8362ff)" title="Violeta"></div>
+        <div class="ap-swatch" data-palette="1" style="background:linear-gradient(135deg,#0B2D6B,#3C9EFF)" title="Océano"></div>
+        <div class="ap-swatch" data-palette="2" style="background:linear-gradient(135deg,#0B4A2D,#00FF87)" title="Esmeralda"></div>
+        <div class="ap-swatch" data-palette="3" style="background:linear-gradient(135deg,#4A1B0B,#FF6B35)" title="Ámbar"></div>
+      </div>
+    </div>
+  </div>
+  <button id="aurora-btn">aurora ✦</button>
+</div>
+
+<!-- ── NAV DOCK ─────────────────────────────────────── -->
+<div class="nav-outer">
+  <nav class="nav">
+    <div class="brand"><span class="dot"></span><img src="assets/logo-white.png" alt="Core Studio"></div>
+    <div class="nav-links">
+      <a href="#trabajo">Trabajo</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#planes">Planes</a>
+      <a href="#proceso">Proceso</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema claro/oscuro">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a href="#contacto" class="btn btn-purple btn-sm">Charlemos</a>
+    </div>
+  </nav>
+</div>
+
+<!-- ── HERO ────────────────────────────────────────── -->
+<header class="wrap hero">
+  <div class="kicker sr">Estudio de diseño · Buenos Aires</div>
+  <h1 class="sr">Tu marca, diseñada para <em>vender</em>.</h1>
+  <p class="sub sr">Branding, packaging, web y redes para negocios que quieren verse en serio. Un solo estudio, todo el sistema, listo para usar.</p>
+  <div class="hero-actions sr">
+    <a href="#planes" class="btn btn-primary">Ver planes</a>
+    <a href="#trabajo" class="btn btn-ghost">Ver trabajo</a>
+  </div>
+</header>
+
+<!-- ── TRABAJO · PORTFOLIO GRID ─────────────────────── -->
+<section id="trabajo" class="wrap pwork">
+  <div class="head sr">
+    <div class="kicker">Trabajo</div>
+    <h2 class="title">Marcas que diseñamos.</h2>
+  </div>
+  <div class="pgrid sr">
+    <a class="pg-card" href="project/tonka.html"><div class="pg-thumb"><img src="assets/projects/tonka/hero.webp" alt="Tonka — packaging de gin" loading="lazy" decoding="async"></div><div class="pg-cap"><span class="pg-t">Tonka</span><span class="pg-c">Packaging · Gin</span></div></a>
+    <a class="pg-card" href="project/colmegna.html"><div class="pg-thumb"><img src="assets/work/colmegna.webp" alt="Colmegna — Café + Spa" loading="lazy" decoding="async"></div><div class="pg-cap"><span class="pg-t">Colmegna</span><span class="pg-c">Branding · Café + Spa</span></div></a>
+    <a class="pg-card" href="project/olliwanders.html"><div class="pg-thumb"><img src="assets/work/olliwanders.webp" alt="Olliwanders — identidad" loading="lazy" decoding="async"></div><div class="pg-cap"><span class="pg-t">Olliwanders</span><span class="pg-c">Branding</span></div></a>
+    <a class="pg-card" href="project/elautec.html"><div class="pg-thumb"><img src="assets/work/elautec.webp" alt="El Autec — marca y packaging" loading="lazy" decoding="async"></div><div class="pg-cap"><span class="pg-t">El Autec</span><span class="pg-c">Marca · Packaging</span></div></a>
+    <a class="pg-card" href="project/even-oats.html"><div class="pg-thumb"><img src="assets/work/even-oats.webp" alt="Even Oats — branding y contenido" loading="lazy" decoding="async"></div><div class="pg-cap"><span class="pg-t">Even Oats</span><span class="pg-c">Branding · RRSS</span></div></a>
+    <a class="pg-card" href="project/lahuella.html"><div class="pg-thumb"><img src="assets/work/lahuella.webp" alt="La Huella — identidad" loading="lazy" decoding="async"></div><div class="pg-cap"><span class="pg-t">La Huella</span><span class="pg-c">Branding</span></div></a>
+  </div>
+</section>
+
+<!-- ── SERVICIOS ───────────────────────────────────── -->
+<section id="servicios" class="wrap">
+  <div class="head sr">
+    <div class="kicker">Lo que hacemos</div>
+    <h2 class="title">Cuatro frentes, un criterio.</h2>
+    <p class="lede">Pasá el cursor por cada uno. Lo tomamos por separado o como un sistema completo que se ve igual de bien en la góndola, en el feed y en pantalla.</p>
+  </div>
+
+  <div class="disc sr" id="servicios-slider">
+    <div class="disc-list" role="tablist" aria-label="Servicios">
+      <button class="disc-name" data-i="0" data-text="Branding" role="tab"></button>
+      <button class="disc-name" data-i="1" data-text="Packaging" role="tab"></button>
+      <button class="disc-name" data-i="2" data-text="Web" role="tab"></button>
+      <button class="disc-name" data-i="3" data-text="RRSS" role="tab"></button>
+    </div>
+    <div class="disc-stage">
+      <div class="disc-imgwrap">
+        <img class="disc-img" data-i="0" src="assets/work/colmegna.webp"    alt="Colmegna — identidad de marca"   loading="lazy" decoding="async">
+        <img class="disc-img" data-i="1" src="assets/work/tonka.webp"       alt="Tonka — packaging de gin"        loading="lazy" decoding="async">
+        <img class="disc-img" data-i="2" src="assets/work/core-studio.webp" alt="Core Studio — sitio web"         loading="lazy" decoding="async">
+        <img class="disc-img" data-i="3" src="assets/work/even-oats.webp"   alt="Even Oats — contenido para redes" loading="lazy" decoding="async">
+      </div>
+      <div class="disc-meta">
+        <span class="dm-proj"></span>
+        <span class="dm-tag"></span>
+      </div>
+      <div class="disc-keys"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PLANES · PRICING ────────────────────────────── -->
+<section id="planes" class="wrap">
+  <div class="head sr">
+    <div class="kicker">Planes</div>
+    <h2 class="title">Elegí por dónde empezar.</h2>
+    <p class="lede">Tres formas de trabajar con nosotros. Todo escala: arrancás con la marca y sumás packaging, web y redes cuando lo necesites.</p>
+  </div>
+
+  <div class="plans">
+    <div class="plan sr">
+      <div class="plan-name">Esencial</div>
+      <div class="plan-for">Para arrancar con una identidad sólida y profesional.</div>
+      <div class="plan-price"><span class="pp-from">Desde</span><span class="pp-val">600</span><span class="pp-cur">USD</span></div>
+      <ul class="plan-list">
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Logo + variantes</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Paleta + tipografía</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Mini guía de marca</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>2 rondas de ajustes</li>
+      </ul>
+      <a href="#contacto" class="btn btn-ghost">Empezar acá</a>
+    </div>
+
+    <div class="plan featured sr">
+      <div class="plan-badge">Más elegido</div>
+      <div class="plan-name">Completo</div>
+      <div class="plan-for">Identidad + packaging, listo para producir y vender.</div>
+      <div class="plan-price"><span class="pp-from">Desde</span><span class="pp-val">1.400</span><span class="pp-cur">USD</span></div>
+      <ul class="plan-list">
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Todo lo de Esencial</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sistema visual completo</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Packaging / etiquetas (hasta 3)</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Archivos listos para imprenta</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Guía de marca extendida</li>
+      </ul>
+      <a href="#contacto" class="btn btn-primary">Quiero este</a>
+    </div>
+
+    <div class="plan sr">
+      <div class="plan-name">Sistema</div>
+      <div class="plan-for">Marca, web y redes funcionando como una sola pieza.</div>
+      <div class="plan-price"><span class="pp-from">Desde</span><span class="pp-val">2.800</span><span class="pp-cur">USD</span></div>
+      <ul class="plan-list">
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Todo lo de Completo</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sitio web o landing</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Plantillas de RRSS</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Dirección de arte</li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>1 mes de soporte</li>
+      </ul>
+      <a href="#contacto" class="btn btn-ghost">Hablemos del alcance</a>
+    </div>
+  </div>
+  <p class="plans-note sr">Valores orientativos en USD. El presupuesto final depende del alcance de cada proyecto.</p>
+</section>
+
+<!-- ── STATEMENT (dark band) ───────────────────────── -->
+<section class="wrap"><div class="statement sr band-dark">
+  <div class="wrap">
+    <h2>Buen diseño no es un gasto. Es lo que hace que te <em>elijan</em>.</h2>
+    <div class="stats">
+      <div class="stat"><div class="sv">14+</div><div class="sk">Marcas diseñadas</div></div>
+      <div class="stat"><div class="sv">4</div><div class="sk">Servicios integrados</div></div>
+      <div class="stat"><div class="sv">1</div><div class="sk">Estudio, de punta a punta</div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ── PROCESO ─────────────────────────────────────── -->
+<section id="proceso" class="wrap">
+  <div class="head sr">
+    <div class="kicker">Cómo trabajamos</div>
+    <h2 class="title">Cuatro pasos, sin vueltas.</h2>
+    <p class="lede">El proceso es claro de principio a fin. Sabés qué entregamos, cuándo, y qué te llevás al terminar.</p>
+  </div>
+
+  <div class="proc sr">
+    <div>
+      <div class="pghost">1</div>
+      <div class="pn">01</div>
+      <div class="pt">Brief</div>
+      <div class="pb">Entendemos tu negocio, a quién le vendés y qué te está frenando hoy.</div>
+    </div>
+    <div>
+      <div class="pghost">2</div>
+      <div class="pn">02</div>
+      <div class="pt">Dirección</div>
+      <div class="pb">Definimos el <strong>rumbo visual</strong>: tono, referencias y la idea que sostiene todo.</div>
+    </div>
+    <div>
+      <div class="pghost">3</div>
+      <div class="pn">03</div>
+      <div class="pt">Diseño</div>
+      <div class="pb">Bajamos la marca a lo concreto: <strong>identidad, packaging, web o redes</strong>.</div>
+    </div>
+    <div>
+      <div class="pghost">4</div>
+      <div class="pn">04</div>
+      <div class="pt">Entrega</div>
+      <div class="pb">Te llevás los <strong>archivos listos para usar</strong> y una guía para mantenerlo solo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────── -->
+<section id="contacto" class="wrap cta-final">
+  <h2 class="sr">¿Diseñamos tu marca?</h2>
+  <p class="sr">Contanos qué tenés en mente. Te respondemos con una propuesta clara y un presupuesto en 48 horas.</p>
+  <a href="mailto:hola@corestudio.ar" class="arrow sr">Escribinos <span>→</span></a>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────── -->
+<footer class="wrap footer">
+  <div class="footer-row">
+    <div class="fbrand"><span style="width:7px;height:7px;background:var(--accent);border-radius:50%;display:inline-block;"></span><img src="assets/logo-white.png" alt="Core Studio"></div>
+    <a class="fcontact" href="mailto:hola@corestudio.ar">hola@corestudio.ar</a>
+    <div class="fmeta">Core Studio · Branding & Diseño · 2026</div>
+  </div>
+</footer>
+
+<script>
+// ── Aurora WebGL background (ported from design-lab) ─
+(function () {
+  const VERT = `#version 300 es
+  in vec2 position;
+  void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
+
+  const FRAG = `#version 300 es
+  precision highp float;
+  uniform float uTime;
+  uniform float uAmplitude;
+  uniform vec3 uColorStops[3];
+  uniform vec2 uResolution;
+  uniform float uBlend;
+  uniform float uWarp;
+  out vec4 fragColor;
+  vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x,289.0); }
+  float snoise(vec2 v){
+    const vec4 C=vec4(0.211324865405187,0.366025403784439,-0.577350269189626,0.024390243902439);
+    vec2 i=floor(v+dot(v,C.yy)); vec2 x0=v-i+dot(i,C.xx);
+    vec2 i1=(x0.x>x0.y)?vec2(1,0):vec2(0,1);
+    vec4 x12=x0.xyxy+C.xxzz; x12.xy-=i1; i=mod(i,289.0);
+    vec3 p=permute(permute(i.y+vec3(0,i1.y,1))+i.x+vec3(0,i1.x,1));
+    vec3 m=max(0.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.0);
+    m=m*m; m=m*m;
+    vec3 x=2.0*fract(p*C.www)-1.0; vec3 h=abs(x)-0.5;
+    vec3 ox=floor(x+0.5); vec3 a0=x-ox;
+    m*=1.79284291400159-0.85373472095314*(a0*a0+h*h);
+    vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw;
+    return 130.0*dot(m,g);
+  }
+  struct ColorStop { vec3 color; float position; };
+  #define COLOR_RAMP(colors,factor,finalColor) { \
+    int index=0; for(int i=0;i<2;i++){ ColorStop cc=colors[i]; \
+    bool inB=cc.position<=factor; index=int(mix(float(index),float(i),float(inB))); } \
+    ColorStop cc=colors[index]; ColorStop nc=colors[index+1]; \
+    float range=nc.position-cc.position; float lf=(factor-cc.position)/range; \
+    finalColor=mix(cc.color,nc.color,lf); \
+  }
+  void main(){
+    vec2 uv=gl_FragCoord.xy/uResolution;
+    ColorStop colors[3];
+    colors[0]=ColorStop(uColorStops[0],0.0);
+    colors[1]=ColorStop(uColorStops[1],0.5);
+    colors[2]=ColorStop(uColorStops[2],1.0);
+    vec3 rampColor; COLOR_RAMP(colors,uv.x,rampColor);
+    float height=snoise(vec2(uv.x*uWarp+uTime*0.1,uTime*0.25))*0.5*uAmplitude;
+    height=exp(height); height=(uv.y*2.0-height+0.2);
+    float intensity=0.6*height;
+    float auroraAlpha=smoothstep(0.20-uBlend*0.5,0.20+uBlend*0.5,intensity);
+    fragColor=vec4(intensity*rampColor*auroraAlpha,auroraAlpha);
+  }`;
+
+  function hex2rgb(h) {
+    return [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+  }
+
+  const PALETTES = [
+    ['#2A0E6B','#8362ff','#030005'],
+    ['#0B2D6B','#3C9EFF','#020814'],
+    ['#0B4A2D','#00FF87','#020E08'],
+    ['#4A1B0B','#FF6B35','#0E0501']
+  ];
+
+  const canvas = document.getElementById('aurora-canvas');
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl) return;
+
+  gl.clearColor(0,0,0,0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  function mkShader(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const posLoc = gl.getAttribLocation(prog, 'position');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const uTime      = gl.getUniformLocation(prog,'uTime');
+  const uAmplitude = gl.getUniformLocation(prog,'uAmplitude');
+  const uColorStops= gl.getUniformLocation(prog,'uColorStops');
+  const uResolution= gl.getUniformLocation(prog,'uResolution');
+  const uBlend     = gl.getUniformLocation(prog,'uBlend');
+  const uWarp      = gl.getUniformLocation(prog,'uWarp');
+
+  let curPalette = 0;
+  let amp = 2.4, speed = 1.0, blend = 0.78, warp = 2.0;
+  let accTime = 0, lastTs = 0;
+
+  function setPalette(idx) {
+    curPalette = idx;
+    gl.uniform3fv(uColorStops, PALETTES[idx].flatMap(hex2rgb));
+    document.querySelectorAll('.ap-swatch').forEach((s,i) => s.classList.toggle('active', i === idx));
+  }
+  setPalette(0);
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = w; canvas.height = h;
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    gl.viewport(0,0,w,h); gl.uniform2f(uResolution,w,h);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function frame(ts) {
+    const delta = Math.min((ts - lastTs) * 0.001, 0.05);
+    lastTs = ts;
+    accTime += delta * speed;
+    gl.uniform1f(uTime, accTime);
+    gl.uniform1f(uAmplitude, amp);
+    gl.uniform1f(uBlend, blend);
+    gl.uniform1f(uWarp, warp);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // slider controls
+  const speedEl = document.getElementById('ap-speed');
+  const ampEl   = document.getElementById('ap-amp');
+  const blendEl = document.getElementById('ap-blend');
+  speedEl.addEventListener('input', e => { speed = parseFloat(e.target.value); document.getElementById('lbl-speed').textContent = speed.toFixed(1); });
+  ampEl.addEventListener('input',   e => { amp   = parseFloat(e.target.value); document.getElementById('lbl-amp').textContent   = amp.toFixed(1); });
+  blendEl.addEventListener('input', e => { blend = parseFloat(e.target.value); document.getElementById('lbl-blend').textContent = blend.toFixed(1); });
+  document.querySelectorAll('.ap-swatch').forEach((sw,i) => sw.addEventListener('click', () => setPalette(i)));
+
+  // panel toggle
+  const btn   = document.getElementById('aurora-btn');
+  const panel = document.getElementById('aurora-panel');
+  btn.addEventListener('click', e => { e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click', e => { if (!e.target.closest('#aurora-ctrl')) panel.classList.remove('open'); });
+
+  window.__auroraSetPalette = setPalette;
+})();
+
+// ── Theme toggle ─────────────────────────────────────
+(function () {
+  var btn  = document.querySelector('.theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('cs-theme', t); } catch (e) {}
+    // sync aurora palette to theme
+    if (window.__auroraSetPalette) window.__auroraSetPalette(t === 'light' ? 1 : 0);
+  }
+  btn.addEventListener('click', function () {
+    apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+
+// ── Scroll-reveal ──────────────────────────────────
+(function () {
+  var els = document.querySelectorAll('.sr');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('is-in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  els.forEach(function (e) { io.observe(e); });
+})();
+
+// ── Servicios — hover slider ──────────────────────────
+(function () {
+  var DISC = [
+    { proj: 'Colmegna',   ctx: 'Café + Spa', tag: 'Branding',  keys: ['Naming & concepto', 'Logo & sistema', 'Tipografía', 'Guía de marca'] },
+    { proj: 'Tonka',      ctx: 'Gin',        tag: 'Packaging', keys: ['Etiquetas & estuches', 'Línea de producto', 'Pre-prensa', 'Foil / hot-stamp'] },
+    { proj: 'Core Studio',ctx: 'Sitio',      tag: 'Web',       keys: ['Sitio & landing', 'E-commerce', 'Experiencia', 'Diseño de interfaz'] },
+    { proj: 'Even Oats',  ctx: 'Contenido',  tag: 'RRSS',      keys: ['Plantillas de feed', 'Contenido', 'Campañas', 'Dirección de arte'] }
+  ];
+  var names  = Array.prototype.slice.call(document.querySelectorAll('.disc-name'));
+  var imgs   = Array.prototype.slice.call(document.querySelectorAll('.disc-img'));
+  var projEl = document.querySelector('.disc-meta .dm-proj');
+  var tagEl  = document.querySelector('.disc-meta .dm-tag');
+  var keysEl = document.querySelector('.disc-keys');
+  if (!names.length || !imgs.length) return;
+
+  var NUM = ['01','02','03','04'];
+  names.forEach(function (btn, i) {
+    var text = btn.getAttribute('data-text') || '';
+    var num  = document.createElement('span'); num.className = 'dn-num'; num.textContent = NUM[i] || '';
+    var word = document.createElement('span'); word.className = 'dn-word'; word.setAttribute('aria-label', text);
+    text.split('').forEach(function (ch, ci) {
+      var d    = (ci * 0.025).toFixed(3) + 's';
+      var wrap = document.createElement('span'); wrap.className = 'dn-char'; wrap.setAttribute('aria-hidden','true');
+      var base = document.createElement('span'); base.className = 'dn-base'; base.textContent = ch; base.style.transitionDelay = d;
+      var over = document.createElement('span'); over.className = 'dn-over'; over.textContent = ch; over.style.transitionDelay = d;
+      wrap.appendChild(base); wrap.appendChild(over); word.appendChild(wrap);
+    });
+    btn.appendChild(num); btn.appendChild(word);
+  });
+
+  var active = -1;
+  function activate(i) {
+    if (i === active) return;
+    active = i;
+    names.forEach(function (b,n) { b.setAttribute('data-active', n===i ? 'true' : 'false'); });
+    imgs.forEach(function (im,n) { im.setAttribute('data-active', n===i ? 'true' : 'false'); });
+    var d = DISC[i];
+    projEl.innerHTML   = d.proj + ' <b>· ' + d.ctx + '</b>';
+    tagEl.textContent  = d.tag;
+    keysEl.innerHTML   = d.keys.join('<span>/</span>');
+  }
+  names.forEach(function (btn,i) {
+    btn.addEventListener('mouseenter', function(){ activate(i); });
+    btn.addEventListener('focus',      function(){ activate(i); });
+    btn.addEventListener('click',      function(){ activate(i); });
+  });
+  activate(0);
+})();
+</script>
+</body>
+</html>
